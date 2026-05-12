@@ -86,6 +86,42 @@ public:
                 expect (CharPointer_UTF8::isValidString (string.data(), (int) string.size()) == CharPointer_UTF32::canRepresent ((juce_wchar) c));
             }
         }
+
+        beginTest ("String validation - the top two bits of continuation characters must be '10'");
+        {
+            const auto isValid = [&] (auto... x)
+            {
+                const char items[] { static_cast<char> (x)... };
+                return CharPointer_UTF8::isValidString (items, (int) std::size (items));
+            };
+
+            expect (  isValid (0xc2, 0x80));
+            expect (  isValid (0xdf, 0xbf));
+            expect (! isValid (0xc2));
+            expect (! isValid (0xdf));
+            expect (! isValid (0xc2, 0x00));
+            expect (! isValid (0xc2, 0xff));
+            expect (! isValid (0xdf, 0x00));
+            expect (! isValid (0xdf, 0xff));
+
+            expect (  isValid (0xe1, 0x80, 0x80));
+            expect (  isValid (0xef, 0xbf, 0xbf));
+            expect (! isValid (0xe1, 0x80));
+            expect (! isValid (0xef, 0xbf));
+            expect (! isValid (0xe1, 0x00, 0x00));
+            expect (! isValid (0xe1, 0x80, 0x00));
+            expect (! isValid (0xe1, 0x00, 0x80));
+            expect (! isValid (0xe1, 0xff, 0xff));
+            expect (! isValid (0xe1, 0x80, 0xff));
+            expect (! isValid (0xe1, 0xff, 0x80));
+
+            expect (  isValid (0xf0, 0x90, 0x80, 0x80));
+            expect (  isValid (0xf4, 0x8f, 0xbf, 0xbf));
+            expect (! isValid (0xf0, 0x90));
+            expect (! isValid (0xf0, 0x90, 0x80));
+            expect (! isValid (0xf0, 0x90, 0x00, 0x00));
+            expect (! isValid (0xf0, 0xff, 0xff, 0xff));
+        }
     }
 };
 
