@@ -250,8 +250,11 @@ public:
 
     bool isX11Available() const noexcept  { return xIsAvailable; }
 
-    void startHostManagedResize (::Window window,
+    /// SURGE CHANGE ONLY: end the drag when the WM takes over a resize (JUCE#1287, surge#7942)
+    // returns whether the request was sent (was void)
+    bool startHostManagedResize (::Window window,
                                  ResizableBorderComponent::Zone zone);
+    /// END SURGE CHANGE ONLY
 
     static String getWindowScalingFactorSettingName()  { return "Gdk/WindowScalingFactor"; }
     static String getThemeNameSettingName()            { return "Net/ThemeName"; }
