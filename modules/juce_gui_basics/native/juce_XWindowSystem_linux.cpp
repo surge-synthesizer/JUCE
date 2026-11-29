@@ -1800,13 +1800,16 @@ void XWindowSystem::setBounds (::Window windowH, Rectangle<int> newBounds, bool 
     }
 }
 
+/// SURGE CHANGE ONLY: end the drag when the WM takes over a resize (JUCE#1287, surge#7942)
+// returns whether the request was sent (was void)
 bool XWindowSystem::startHostManagedResize (::Window windowH,
                                             ResizableBorderComponent::Zone zone)
+/// END SURGE CHANGE ONLY
 {
     const auto moveResize = XWindowSystemUtilities::Atoms::getIfExists (display, "_NET_WM_MOVERESIZE");
 
     if (moveResize == None)
-        return false;
+        return false; /// SURGE CHANGE ONLY (was: return;)
 
     XWindowSystemUtilities::ScopedXLock xLock;
 
@@ -1855,11 +1858,13 @@ bool XWindowSystem::startHostManagedResize (::Window windowH,
     clientMsg.data.l[3] = 0;
     clientMsg.data.l[4] = 1;
 
+    /// SURGE CHANGE ONLY: end the drag when the WM takes over a resize (JUCE#1287, surge#7942)
     return X11Symbols::getInstance()->xSendEvent (display,
                                                   root,
                                                   false,
                                                   SubstructureRedirectMask | SubstructureNotifyMask,
                                                   unalignedPointerCast<XEvent*> (&clientMsg)) != 0;
+    /// END SURGE CHANGE ONLY
 }
 
 void XWindowSystem::updateConstraints (::Window windowH) const

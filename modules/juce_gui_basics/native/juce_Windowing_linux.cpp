@@ -421,6 +421,7 @@ public:
 
     void startHostManagedResize (Point<int>, ResizableBorderComponent::Zone zone) override
     {
+        /// SURGE CHANGE ONLY: end the drag when the WM takes over a resize (JUCE#1287, surge#7942)
         if (! XWindowSystem::getInstance()->startHostManagedResize (windowH, zone))
             return;
 
@@ -448,6 +449,7 @@ public:
                                     MouseInputSource::defaultOrientation,
                                     Time::currentTimeMillis());
         });
+        /// END SURGE CHANGE ONLY
     }
 
     //==============================================================================
