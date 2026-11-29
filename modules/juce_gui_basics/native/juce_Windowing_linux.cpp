@@ -421,7 +421,33 @@ public:
 
     void startHostManagedResize (Point<int>, ResizableBorderComponent::Zone zone) override
     {
-        XWindowSystem::getInstance()->startHostManagedResize (windowH, zone);
+        if (! XWindowSystem::getInstance()->startHostManagedResize (windowH, zone))
+            return;
+
+        // The window manager has grabbed the pointer and does the resize from here on, so we
+        // won't get the ButtonRelease for this drag (X11 has no "resize finished" event either).
+        // Without ending the drag ourselves, we'd still think the button is held down, and every
+        // mouse move afterwards would keep resizing the window until the next click.
+        // Done asynchronously, as we're being called from inside the mouseDown handler.
+        MessageManager::callAsync ([safeComponent = Component::SafePointer<Component> (&getComponent())]
+        {
+            if (safeComponent == nullptr)
+                return;
+
+            auto* peer = safeComponent->getPeer();
+
+            if (peer == nullptr || ! ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
+                return;
+
+            ModifierKeys::currentModifiers = ModifierKeys::getCurrentModifiers().withoutMouseButtons();
+
+            peer->handleMouseEvent (MouseInputSource::InputSourceType::mouse,
+                                    peer->globalToLocal (Desktop::getInstance().getMainMouseSource().getScreenPosition()),
+                                    ModifierKeys::getCurrentModifiers(),
+                                    MouseInputSource::defaultPressure,
+                                    MouseInputSource::defaultOrientation,
+                                    Time::currentTimeMillis());
+        });
     }
 
     //==============================================================================

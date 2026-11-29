@@ -1800,13 +1800,13 @@ void XWindowSystem::setBounds (::Window windowH, Rectangle<int> newBounds, bool 
     }
 }
 
-void XWindowSystem::startHostManagedResize (::Window windowH,
+bool XWindowSystem::startHostManagedResize (::Window windowH,
                                             ResizableBorderComponent::Zone zone)
 {
     const auto moveResize = XWindowSystemUtilities::Atoms::getIfExists (display, "_NET_WM_MOVERESIZE");
 
     if (moveResize == None)
-        return;
+        return false;
 
     XWindowSystemUtilities::ScopedXLock xLock;
 
@@ -1855,11 +1855,11 @@ void XWindowSystem::startHostManagedResize (::Window windowH,
     clientMsg.data.l[3] = 0;
     clientMsg.data.l[4] = 1;
 
-    X11Symbols::getInstance()->xSendEvent (display,
-                                           root,
-                                           false,
-                                           SubstructureRedirectMask | SubstructureNotifyMask,
-                                           unalignedPointerCast<XEvent*> (&clientMsg));
+    return X11Symbols::getInstance()->xSendEvent (display,
+                                                  root,
+                                                  false,
+                                                  SubstructureRedirectMask | SubstructureNotifyMask,
+                                                  unalignedPointerCast<XEvent*> (&clientMsg)) != 0;
 }
 
 void XWindowSystem::updateConstraints (::Window windowH) const

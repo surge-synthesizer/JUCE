@@ -250,7 +250,7 @@ public:
 
     bool isX11Available() const noexcept  { return xIsAvailable; }
 
-    void startHostManagedResize (::Window window,
+    bool startHostManagedResize (::Window window,
                                  ResizableBorderComponent::Zone zone);
 
     static String getWindowScalingFactorSettingName()  { return "Gdk/WindowScalingFactor"; }
